@@ -1,0 +1,9 @@
+{
+  "name": "lane-tracker",
+  "private": true,
+  "type": "module",
+  "description": "Phone-based lane position tracker that runs in Safari",
+  "scripts": {
+    "test": "node test/lane.test.js"
+  }
+}

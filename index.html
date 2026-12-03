@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lane">
+  <meta name="theme-color" content="#000000">
+  <title>Lane Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="frame">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+    </div>
+  </div>
+
+  <div id="hud" hidden>
+    <div id="status" class="pill">Searching</div>
+    <div id="readout"><span id="arrow"></span><span id="offset">--</span><span id="unit"></span></div>
+    <div id="sub">looking for lane lines</div>
+    <div id="gauge"><div id="lane"><div id="centerMark"></div><div id="car" class="dim"></div></div></div>
+    <div id="clear"><span id="clearL"></span><span id="perf"></span><span id="clearR"></span></div>
+  </div>
+
+  <canvas id="bird" width="200" height="240" hidden></canvas>
+
+  <nav id="bar" hidden>
+    <button id="btnSetup">Setup</button>
+    <button id="btnZero">Zero</button>
+    <button id="btnView">View</button>
+    <button id="btnStop">Stop</button>
+  </nav>
+
+  <section id="intro">
+    <h1>Lane Tracker</h1>
+    <p>Mount the phone on the car's centerline with the back camera seeing the road over the hood. Everything runs on this phone. No video leaves it.</p>
+    <div class="row">
+      <button id="btnCam" class="primary">Start camera</button>
+      <label class="button" for="fileInput">Test with a video</label>
+      <input id="fileInput" type="file" accept="video/*" hidden>
+    </div>
+    <p class="note">Do setup while parked. This is a visual aid only. Keep your eyes on the road.</p>
+    <p id="introMsg" class="error" hidden></p>
+  </section>
+
+  <section id="sheet" hidden>
+    <header><h2>Setup</h2><button id="btnDone" class="primary">Done</button></header>
+
+    <details open>
+      <summary>1 · Line up the guide</summary>
+      <p class="tip">Park centered in a straight, marked lane. Drag the guide's corners on the video so its left and right edges sit on the lane lines. In the top-down view the lines should be straight up and down.</p>
+      <label>Far edge <output id="o_topY"></output><input id="s_topY" type="range" min="0.05" max="0.95" step="0.002"></label>
+      <label>Far width <output id="o_topHW"></output><input id="s_topHW" type="range" min="0.005" max="0.4" step="0.001"></label>
+      <label>Near edge <output id="o_bottomY"></output><input id="s_bottomY" type="range" min="0.1" max="0.99" step="0.002"></label>
+      <label>Near width <output id="o_bottomHW"></output><input id="s_bottomHW" type="range" min="0.02" max="0.6" step="0.002"></label>
+      <label>Center <output id="o_cx"></output><input id="s_cx" type="range" min="0.2" max="0.8" step="0.002"></label>
+      <button id="btnResetGuide">Reset guide</button>
+    </details>
+
+    <details open>
+      <summary>2 · Zero</summary>
+      <p class="tip">Still centered in the lane, tap <b>Zero</b>. That cancels out a phone that isn't mounted exactly on the centerline.</p>
+      <p>Current zero: <span id="zeroVal">none</span></p>
+      <div class="row"><button id="btnZero2">Zero now</button><button id="btnClearZero">Clear zero</button></div>
+    </details>
+
+    <details>
+      <summary>Detection</summary>
+      <label>Sensitivity <output id="o_sens"></output><input id="s_sens" type="range" min="0" max="100" step="1"></label>
+      <label class="check"><input id="c_debug" type="checkbox"> Show top-down view</label>
+      <label>Max frames per second <output id="o_fps"></output><input id="s_fps" type="range" min="5" max="30" step="1"></label>
+    </details>
+
+    <details>
+      <summary>Car and road</summary>
+      <label>Lane width (ft) <input id="n_lane" type="number" min="8" max="15" step="0.5" inputmode="decimal"></label>
+      <label>Car width (in) <input id="n_car" type="number" min="50" max="110" step="1" inputmode="numeric"></label>
+      <label>Units <select id="sel_units"><option value="in">inches</option><option value="cm">centimeters</option></select></label>
+    </details>
+
+    <details>
+      <summary>Camera</summary>
+      <label>Camera <select id="sel_cam"><option value="">Default back camera</option></select></label>
+      <p class="tip">The ultra-wide lens sees more road but makes far lines thinner. Re-line up the guide after switching.</p>
+    </details>
+
+    <div class="row"><button id="btnResetAll" class="danger">Reset all settings</button></div>
+    <p class="note" id="version"></p>
+  </section>
+
+  <div id="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
